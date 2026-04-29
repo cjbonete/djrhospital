@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dr. Jose Rodriguez Memorial Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon/android-chrome-192x192.png">
+    <link rel="apple-touch-icon" href="images/favicon/android-chrome-192x192.png">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#1a8fa8', light: '#e0f7fa', dark: '#0e6b80' },
+            accent:  { DEFAULT: '#2ea87e', light: '#e8f8f2', dark: '#1d7a5a' },
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body:    ['DM Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ── Base ── */
+    * { font-family: 'DM Sans', sans-serif; }
+    h1,h2,h3,.font-display { font-family: 'Playfair Display', serif; }
+
+    /* ── Dark-mode variables ── */
+    .dark body { background:#0f1a20; color:#e2eef2; }
+
+    /* ── Fade-in animations ── */
+    .fade-in { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+    .fade-in.visible { opacity:1; transform:translateY(0); }
+    .fade-left  { opacity:0; transform:translateX(-30px); transition:opacity .7s ease, transform .7s ease; }
+    .fade-right { opacity:0; transform:translateX( 30px); transition:opacity .7s ease, transform .7s ease; }
+    .fade-left.visible, .fade-right.visible { opacity:1; transform:translateX(0); }
+
+    /* ── Hero gradient mesh ── */
+    .hero-bg {
+      background: linear-gradient(135deg,#0e6b80 0%,#1a8fa8 40%,#2ea87e 100%);
+      position:relative; overflow:hidden;
+    }
+    .hero-bg::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(ellipse at 70% 40%, rgba(255,255,255,.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(46,168,126,.25) 0%, transparent 55%);
+      pointer-events:none;
+    }
+    .dark .hero-bg {
+      background: linear-gradient(135deg,#082530 0%,#0e4f60 40%,#1a6b4a 100%);
+    }
+
+    /* ── Wave divider ── */
+    .wave svg { display:block; }
+
+    /* ── Ticker ── */
+    @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .ticker-track { display:flex; width:max-content; animation:ticker 28s linear infinite; }
+    .ticker-track:hover { animation-play-state:paused; }
+
+    /* ── Card hover ── */
+    .service-card { transition:transform .3s, box-shadow .3s; }
+    .service-card:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(26,143,168,.18); }
+
+    /* ── Slider ── */
+    .slider-wrapper { position:relative; overflow:hidden; }
+    .slide { display:none; animation:fadeSlide .6s ease; }
+    .slide.active { display:block; }
+    @keyframes fadeSlide { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+    /* ── Chatbot ── */
+    #chatbot-panel { transition:all .35s cubic-bezier(.4,0,.2,1); transform:scale(.85); opacity:0; pointer-events:none; transform-origin:bottom right; }
+    #chatbot-panel.open { transform:scale(1); opacity:1; pointer-events:all; }
+
+    /* ── Scrollbar ── */
+    #chat-messages::-webkit-scrollbar { width:4px; }
+    #chat-messages::-webkit-scrollbar-thumb { background:#1a8fa8; border-radius:4px; }
+
+    /* ── Back to top ── */
+    #back-top { opacity:0; pointer-events:none; transition:opacity .3s; }
+    #back-top.show { opacity:1; pointer-events:all; }
+
+    /* ── Navbar glass ── */
+    .navbar-glass { backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+
+    /* ── Pulse ring ── */
+    @keyframes pulse-ring { 0%{box-shadow:0 0 0 0 rgba(26,143,168,.5)} 70%{box-shadow:0 0 0 12px transparent} 100%{box-shadow:0 0 0 0 transparent} }
+    .pulse-ring { animation:pulse-ring 2s infinite; }
+
+    /* ── Section divider ── */
+    .section-line { width:56px; height:4px; border-radius:2px; }
+  </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors duration-300">
+
+<!-- ════════════════════════════════════════
+     TOP ANNOUNCEMENT TICKER
+════════════════════════════════════════ -->
+<div class="bg-primary dark:bg-primary-dark text-white text-sm py-2 overflow-hidden">
+  <div class="ticker-track">
+    <span class="mx-10">📢 Free medical check-up every Saturday, 8AM–12NN at OPD</span>
+    <span class="mx-10">🩺 New MRI facility now available — Book your appointment today</span>
+    <span class="mx-10">💉 COVID-19 & Flu vaccination schedule posted — Visit our Health Programs section</span>
+    <span class="mx-10">🏥 PhilHealth accredited — Cashless transactions available for qualified members</span>
+    <span class="mx-10">📢 Free medical check-up every Saturday, 8AM–12NN at OPD</span>
+    <span class="mx-10">🩺 New MRI facility now available — Book your appointment today</span>
+    <span class="mx-10">💉 COVID-19 & Flu vaccination schedule posted — Visit our Health Programs section</span>
+    <span class="mx-10">🏥 PhilHealth accredited — Cashless transactions available for qualified members</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════ -->
+<nav id="navbar" class="sticky top-0 z-50 navbar-glass bg-white/90 dark:bg-gray-900/90 border-b border-slate-200 dark:border-gray-700 shadow-sm transition-colors duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+
+    <!-- Logo -->
+    <a href="#home" class="flex items-center gap-3">
+      <img src="images/logo/logo.png" alt="DJRMH Logo"
+           class="h-10 w-10 object-contain rounded-full"
+           onerror="this.outerHTML='<div class=\'h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-display font-bold text-sm\'>JR</div>'"/>
+      <div class="leading-tight">
+        <p class="text-xs text-primary font-semibold uppercase tracking-widest hidden sm:block">Republic of the Philippines · DOH</p>
+        <h1 class="font-display text-gray-800 dark:text-white text-base font-bold leading-none">Dr. Jose Rodriguez Memorial Hospital</h1>
+      </div>
+    </a>
+
+    <!-- Desktop Links -->
+    <ul class="hidden lg:flex items-center gap-1 text-sm font-medium text-gray-600 dark:text-gray-300">
+      <li><a href="#home"     class="nav-link px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Home</a></li>
+      <li><a href="#about"    class="nav-link px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">About</a></li>
+      <li><a href="#services" class="nav-link px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Services</a></li>
+      <li><a href="#news"     class="nav-link px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">News & Updates</a></li>
+      <li><a href="#doctors"  class="nav-link px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Doctors</a></li>
+      <li><a href="#contact"  class="nav-link px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Contact</a></li>
+    </ul>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Dark mode toggle -->
+      <button id="theme-toggle" aria-label="Toggle dark mode"
+              class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors">
+        <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+      </button>
+      <!-- Appointment CTA -->
+      <a href="#contact"
+         class="hidden sm:inline-flex items-center gap-2 bg-accent text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-accent-dark transition-colors shadow-sm">
+        <i class="fa-solid fa-calendar-check text-xs"></i> Book Appointment
+      </a>
+      <!-- Hamburger -->
+      <button id="menu-toggle" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">
+        <i class="fa-solid fa-bars text-xl"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 pb-4 space-y-1 text-sm font-medium">
+    <a href="#home"     class="block px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Home</a>
+    <a href="#about"    class="block px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">About</a>
+    <a href="#services" class="block px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Services</a>
+    <a href="#news"     class="block px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">News & Updates</a>
+    <a href="#doctors"  class="block px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Doctors</a>
+    <a href="#contact"  class="block px-3 py-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors">Contact</a>
+    <a href="#contact"  class="block mt-2 bg-accent text-white text-center px-3 py-2 rounded-lg font-semibold">Book Appointment</a>
+  </div>
+</nav>
+
+
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section id="home" class="hero-bg text-white py-24 md:py-36">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+    <div class="fade-left">
+      <p class="uppercase tracking-[.25em] text-primary-light/80 text-xs font-semibold mb-3">Department of Health · Philippines</p>
+      <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+        Compassionate Care,<br/><span class="text-accent-light">Clinical Excellence</span>
+      </h2>
+      <p class="text-white/80 text-lg leading-relaxed mb-8 max-w-md">
+        Dr. Jose Rodriguez Memorial Hospital has been serving communities with world-class medical care, driven by integrity and compassion since 1949.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#services" class="bg-white text-primary font-semibold px-6 py-3 rounded-xl hover:bg-primary-light transition-colors shadow-lg">
+          Explore Services
+        </a>
+        <a href="#contact" class="border-2 border-white/60 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/10 transition-colors">
+          Emergency Hotline
+        </a>
+      </div>
+      <!-- Stats -->
+      <div class="mt-12 grid grid-cols-3 gap-4 text-center">
+        <div class="bg-white/10 rounded-2xl p-4 backdrop-blur-sm">
+          <p class="font-display text-3xl font-bold">75<span class="text-accent-light">+</span></p>
+          <p class="text-white/70 text-xs mt-1">Years of Service</p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 backdrop-blur-sm">
+          <p class="font-display text-3xl font-bold">120<span class="text-accent-light">+</span></p>
+          <p class="text-white/70 text-xs mt-1">Medical Specialists</p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 backdrop-blur-sm">
+          <p class="font-display text-3xl font-bold">500<span class="text-accent-light">+</span></p>
+          <p class="text-white/70 text-xs mt-1">Beds Available</p>
+        </div>
+      </div>
+    </div>
+    <!-- Hero Illustration -->
+    <div class="hidden md:flex justify-center fade-right">
+      <div class="relative">
+        <div class="w-72 h-72 lg:w-96 lg:h-96 rounded-full bg-white/10 backdrop-blur flex items-center justify-center shadow-2xl">
+          <img src="images/other/hero.png" alt="Hospital Illustration" class="w-64 h-64 lg:w-80 lg:h-80 object-contain"
+               onerror="this.outerHTML='<div class=\'text-center p-8\'><i class=\'fa-solid fa-hospital text-white/40 text-9xl\'></i><p class=\'text-white/50 mt-4 text-sm\'>Dr. Jose Rodriguez<br/>Memorial Hospital</p></div>'"/>
+        </div>
+        <!-- Floating badges -->
+        <div class="absolute -top-4 -left-4 bg-white text-primary text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-accent"></i> ISO Accredited
+        </div>
+        <div class="absolute -bottom-4 -right-4 bg-accent text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+          <i class="fa-solid fa-award"></i> DOH Certified
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Wave -->
+  <div class="wave mt-12 -mb-1">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" class="fill-slate-50 dark:fill-gray-900 w-full">
+      <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z"/>
+    </svg>
+  </div>
+</section>
+
+
+
+<!-- ════════════════════════════════════════
+     QUICK ACCESS ICONS
+════════════════════════════════════════ -->
+
+<section class="max-w-7xl mx-auto px-6 -mt-6 relative z-10 mb-16">
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <a href="#" class="fade-in bg-white dark:bg-gray-800 rounded-2xl p-5 flex flex-col items-center gap-3 shadow-md hover:shadow-xl transition-shadow group border border-slate-100 dark:border-gray-700">
+      <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary transition-colors">
+        <img src="images/icons/opd.png" alt="OPD" class="w-7 h-7 object-contain"
+             onerror="this.outerHTML='<i class=\'fa-solid fa-stethoscope text-primary group-hover:text-white text-xl\'></i>'"/>
+      </div>
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">OPD Schedule</p>
+    </a>
+    <a href="#" class="fade-in bg-white dark:bg-gray-800 rounded-2xl p-5 flex flex-col items-center gap-3 shadow-md hover:shadow-xl transition-shadow group border border-slate-100 dark:border-gray-700">
+      <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent transition-colors">
+        <img src="images/icons/lab.png" alt="Laboratory" class="w-7 h-7 object-contain"
+             onerror="this.outerHTML='<i class=\'fa-solid fa-flask text-accent text-xl\'></i>'"/>
+      </div>
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">Laboratory</p>
+    </a>
+    <a href="#" class="fade-in bg-white dark:bg-gray-800 rounded-2xl p-5 flex flex-col items-center gap-3 shadow-md hover:shadow-xl transition-shadow group border border-slate-100 dark:border-gray-700">
+      <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary transition-colors">
+        <img src="images/icons/pharmacy.png" alt="Pharmacy" class="w-7 h-7 object-contain"
+             onerror="this.outerHTML='<i class=\'fa-solid fa-pills text-primary text-xl\'></i>'"/>
+      </div>
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">Pharmacy</p>
+    </a>
+    <a href="#" class="fade-in bg-white dark:bg-gray-800 rounded-2xl p-5 flex flex-col items-center gap-3 shadow-md hover:shadow-xl transition-shadow group border border-slate-100 dark:border-gray-700">
+      <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center group-hover:bg-red-500 transition-colors">
+        <img src="images/icons/emergency.png" alt="Emergency" class="w-7 h-7 object-contain"
+             onerror="this.outerHTML='<i class=\'fa-solid fa-truck-medical text-red-500 text-xl\'></i>'"/>
+      </div>
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">Emergency</p>
+    </a>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════ -->
+<section id="about" class="py-20 bg-white dark:bg-gray-800 transition-colors">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-14 items-center">
+    <div class="fade-left">
+      <p class="text-primary font-semibold uppercase tracking-widest text-xs mb-2">About Us</p>
+      <h2 class="font-display text-4xl font-bold text-gray-800 dark:text-white mb-4">A Legacy of Healing & Service</h2>
+      <div class="section-line bg-accent mb-6"></div>
+      <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
+        Dr. Jose Rodriguez Memorial Hospital (DJRMH) is a government-run tertiary hospital under the Department of Health. Established in 1949, it has grown into one of the leading public hospitals serving Caloocan City and nearby communities.
+      </p>
+      <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
+        With over 500 beds, state-of-the-art medical equipment, and a team of dedicated physicians, nurses, and allied health professionals, DJRMH remains committed to providing quality, accessible, and compassionate healthcare for all Filipinos.
+      </p>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-primary/5 dark:bg-primary/10 rounded-xl p-4 border-l-4 border-primary">
+          <p class="font-semibold text-gray-800 dark:text-white">Our Mission</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Deliver equitable, quality healthcare to every Filipino.</p>
+        </div>
+        <div class="bg-accent/5 dark:bg-accent/10 rounded-xl p-4 border-l-4 border-accent">
+          <p class="font-semibold text-gray-800 dark:text-white">Our Vision</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">A healthier Philippines through compassionate service.</p>
+        </div>
+      </div>
+    </div>
+    <div class="fade-right flex justify-center">
+      <div class="relative w-full max-w-sm">
+        <div class="absolute -top-4 -left-4 w-full h-full rounded-3xl bg-primary/10 dark:bg-primary/20"></div>
+        <img src="images/other/hospital.jpg" alt="Hospital Building"
+             class="relative rounded-3xl shadow-xl w-full object-cover h-80"
+             onerror="this.outerHTML='<div class=\'relative rounded-3xl shadow-xl w-full h-80 bg-gradient-to-br from-primary to-accent flex items-center justify-center\'><i class=\'fa-solid fa-hospital text-white text-7xl opacity-30\'></i></div>'"/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════ -->
+<section id="services" class="py-20 bg-slate-50 dark:bg-gray-900 transition-colors">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14 fade-in">
+      <p class="text-primary font-semibold uppercase tracking-widest text-xs mb-2">What We Offer</p>
+      <h2 class="font-display text-4xl font-bold text-gray-800 dark:text-white">Medical Services</h2>
+      <div class="section-line bg-accent mx-auto mt-4"></div>
+      <p class="text-gray-500 dark:text-gray-400 mt-4 max-w-xl mx-auto">Comprehensive healthcare services designed to meet your needs at every stage of life.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Cards -->
+      <div class="service-card fade-in bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-100 dark:border-gray-700">
+        <div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+          <img src="images/icons/emergency.png" class="w-8 h-8 object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-heart-pulse text-primary text-2xl\'></i>'"/>
+        </div>
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-2">Emergency Medicine</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">24/7 emergency care with rapid-response teams ready for any critical situation.</p>
+      </div>
+      <div class="service-card fade-in bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-100 dark:border-gray-700">
+        <div class="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
+          <img src="images/icons/surgery.png" class="w-8 h-8 object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-scalpel text-accent text-2xl\'></i>'"/>
+        </div>
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-2">Surgery & Procedures</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">General, laparoscopic, and specialized surgical procedures with modern operating suites.</p>
+      </div>
+      <div class="service-card fade-in bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-100 dark:border-gray-700">
+        <div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+          <img src="images/icons/pediatrics.png" class="w-8 h-8 object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-baby text-primary text-2xl\'></i>'"/>
+        </div>
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-2">Pediatrics</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Child-friendly care from neonatal to adolescence, delivered by expert pediatricians.</p>
+      </div>
+      <div class="service-card fade-in bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-100 dark:border-gray-700">
+        <div class="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
+          <img src="images/icons/ob.png" class="w-8 h-8 object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-person-pregnant text-accent text-2xl\'></i>'"/>
+        </div>
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-2">OB-Gynecology</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Complete maternal care, prenatal check-ups, and delivery services in a safe environment.</p>
+      </div>
+      <div class="service-card fade-in bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-100 dark:border-gray-700">
+        <div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+          <img src="images/icons/radiology.png" class="w-8 h-8 object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-x-ray text-primary text-2xl\'></i>'"/>
+        </div>
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-2">Radiology & Imaging</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">X-ray, ultrasound, CT scan, and MRI services for accurate diagnostic imaging.</p>
+      </div>
+      <div class="service-card fade-in bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-100 dark:border-gray-700">
+        <div class="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
+          <img src="images/icons/rehab.png" class="w-8 h-8 object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-person-walking text-accent text-2xl\'></i>'"/>
+        </div>
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-2">Rehabilitation Medicine</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Physical therapy, occupational therapy, and speech pathology to restore full function.</p>
+      </div>
+    </div>
+    <div class="text-center mt-10">
+      <a href="#" class="inline-flex items-center gap-2 text-primary font-semibold border-2 border-primary px-6 py-3 rounded-xl hover:bg-primary hover:text-white transition-colors">
+        View All Services <i class="fa-solid fa-arrow-right text-sm"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     NEWS & UPDATES SLIDER
+════════════════════════════════════════ -->
+<section id="news" class="py-20 bg-white dark:bg-gray-800 transition-colors">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14 fade-in">
+      <p class="text-primary font-semibold uppercase tracking-widest text-xs mb-2">Stay Informed</p>
+      <h2 class="font-display text-4xl font-bold text-gray-800 dark:text-white">News & Updates</h2>
+      <div class="section-line bg-accent mx-auto mt-4"></div>
+    </div>
+
+    <!-- Slider -->
+    <div class="slider-wrapper fade-in">
+      <!-- Slide 1 -->
+      <div class="slide active">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="rounded-2xl overflow-hidden h-64 bg-primary/10">
+            <img src="images/other/news1.jpg" class="w-full h-full object-cover"
+                 onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20\'><i class=\'fa-solid fa-newspaper text-primary/40 text-6xl\'></i></div>'"/>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-accent bg-accent/10 px-3 py-1 rounded-full">Hospital Update</span>
+            <h3 class="font-display text-2xl font-bold text-gray-800 dark:text-white mt-3 mb-3">New MRI Machine Now Operational at DJRMH</h3>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed text-sm mb-4">DJRMH is proud to announce the installation and activation of a state-of-the-art 3T MRI machine, allowing for faster and more accurate neurological and musculoskeletal diagnoses.</p>
+            <p class="text-xs text-gray-400 dark:text-gray-500"><i class="fa-regular fa-calendar mr-1"></i> April 15, 2026</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-4 text-primary font-semibold text-sm hover:underline">Read More <i class="fa-solid fa-arrow-right text-xs"></i></a>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 2 -->
+      <div class="slide">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="rounded-2xl overflow-hidden h-64 bg-accent/10">
+            <img src="images/other/news2.jpg" class="w-full h-full object-cover"
+                 onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-accent/20 to-primary/20\'><i class=\'fa-solid fa-syringe text-accent/40 text-6xl\'></i></div>'"/>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full">Health Program</span>
+            <h3 class="font-display text-2xl font-bold text-gray-800 dark:text-white mt-3 mb-3">Free Vaccination Drive for Senior Citizens</h3>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed text-sm mb-4">In partnership with the local government, DJRMH launched its quarterly free vaccination program targeting senior citizens aged 60 and above across three barangays.</p>
+            <p class="text-xs text-gray-400 dark:text-gray-500"><i class="fa-regular fa-calendar mr-1"></i> April 8, 2026</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-4 text-primary font-semibold text-sm hover:underline">Read More <i class="fa-solid fa-arrow-right text-xs"></i></a>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 3 -->
+      <div class="slide">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="rounded-2xl overflow-hidden h-64 bg-primary/10">
+            <img src="images/other/news3.jpg" class="w-full h-full object-cover"
+                 onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20\'><i class=\'fa-solid fa-graduation-cap text-primary/40 text-6xl\'></i></div>'"/>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-accent bg-accent/10 px-3 py-1 rounded-full">Announcement</span>
+            <h3 class="font-display text-2xl font-bold text-gray-800 dark:text-white mt-3 mb-3">DJRMH Receives DOH Gold Award for Excellence</h3>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed text-sm mb-4">For the third consecutive year, Dr. Jose Rodriguez Memorial Hospital has been recognized by the Department of Health with the prestigious Gold Award for hospital performance excellence.</p>
+            <p class="text-xs text-gray-400 dark:text-gray-500"><i class="fa-regular fa-calendar mr-1"></i> March 28, 2026</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-4 text-primary font-semibold text-sm hover:underline">Read More <i class="fa-solid fa-arrow-right text-xs"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slider Controls -->
+      <div class="flex items-center justify-center gap-4 mt-8">
+        <button id="prev-slide" class="w-10 h-10 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors flex items-center justify-center">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div id="slide-dots" class="flex gap-2">
+          <button class="dot w-3 h-3 rounded-full bg-primary transition-all" data-slide="0"></button>
+          <button class="dot w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-600 transition-all" data-slide="1"></button>
+          <button class="dot w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-600 transition-all" data-slide="2"></button>
+        </div>
+        <button id="next-slide" class="w-10 h-10 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors flex items-center justify-center">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- News Cards Grid -->
+    <div class="grid sm:grid-cols-3 gap-5 mt-12">
+      <div class="fade-in bg-slate-50 dark:bg-gray-700 rounded-xl overflow-hidden shadow hover:shadow-md transition-shadow">
+        <div class="h-36 bg-primary/10 flex items-center justify-center">
+          <img src="images/other/news4.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-notes-medical text-primary/30 text-4xl\'></i>'"/>
+        </div>
+        <div class="p-4">
+          <span class="text-xs text-primary font-semibold">March 2026</span>
+          <p class="font-semibold text-gray-800 dark:text-white mt-1 text-sm">Telehealth Services Now Available</p>
+          <a href="#" class="text-xs text-accent font-semibold mt-2 inline-block hover:underline">Read More →</a>
+        </div>
+      </div>
+      <div class="fade-in bg-slate-50 dark:bg-gray-700 rounded-xl overflow-hidden shadow hover:shadow-md transition-shadow">
+        <div class="h-36 bg-accent/10 flex items-center justify-center">
+          <img src="images/other/news5.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-heart text-accent/30 text-4xl\'></i>'"/>
+        </div>
+        <div class="p-4">
+          <span class="text-xs text-primary font-semibold">February 2026</span>
+          <p class="font-semibold text-gray-800 dark:text-white mt-1 text-sm">Heart Month: Free Cardiac Screening</p>
+          <a href="#" class="text-xs text-accent font-semibold mt-2 inline-block hover:underline">Read More →</a>
+        </div>
+      </div>
+      <div class="fade-in bg-slate-50 dark:bg-gray-700 rounded-xl overflow-hidden shadow hover:shadow-md transition-shadow">
+        <div class="h-36 bg-primary/10 flex items-center justify-center">
+          <img src="images/other/news6.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-truck-medical text-primary/30 text-4xl\'></i>'"/>
+        </div>
+        <div class="p-4">
+          <span class="text-xs text-primary font-semibold">January 2026</span>
+          <p class="font-semibold text-gray-800 dark:text-white mt-1 text-sm">New Ambulance Units Deployed</p>
+          <a href="#" class="text-xs text-accent font-semibold mt-2 inline-block hover:underline">Read More →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     DOCTORS
+════════════════════════════════════════ -->
+<section id="doctors" class="py-20 bg-slate-50 dark:bg-gray-900 transition-colors">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14 fade-in">
+      <p class="text-primary font-semibold uppercase tracking-widest text-xs mb-2">Our Team</p>
+      <h2 class="font-display text-4xl font-bold text-gray-800 dark:text-white">Meet Our Specialists</h2>
+      <div class="section-line bg-accent mx-auto mt-4"></div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <!-- Doctor cards -->
+      <div class="fade-in text-center bg-white dark:bg-gray-800 rounded-2xl p-5 shadow hover:shadow-lg transition-shadow">
+        <div class="w-20 h-20 mx-auto rounded-full bg-primary/10 mb-3 overflow-hidden">
+          <img src="images/other/doc1.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-user-doctor text-primary/40 text-3xl flex items-center justify-center h-full\'></i>'"/>
+        </div>
+        <h4 class="font-semibold text-gray-800 dark:text-white text-sm">Dr. Maria Santos</h4>
+        <p class="text-xs text-primary mt-1">Internal Medicine</p>
+      </div>
+      <div class="fade-in text-center bg-white dark:bg-gray-800 rounded-2xl p-5 shadow hover:shadow-lg transition-shadow">
+        <div class="w-20 h-20 mx-auto rounded-full bg-accent/10 mb-3 overflow-hidden">
+          <img src="images/other/doc2.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i class=\'fa-solid fa-user-doctor text-accent/40 text-3xl\'></i></div>'"/>
+        </div>
+        <h4 class="font-semibold text-gray-800 dark:text-white text-sm">Dr. Jose Reyes</h4>
+        <p class="text-xs text-primary mt-1">Cardiology</p>
+      </div>
+      <div class="fade-in text-center bg-white dark:bg-gray-800 rounded-2xl p-5 shadow hover:shadow-lg transition-shadow">
+        <div class="w-20 h-20 mx-auto rounded-full bg-primary/10 mb-3 overflow-hidden">
+          <img src="images/other/doc3.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i class=\'fa-solid fa-user-doctor text-primary/40 text-3xl\'></i></div>'"/>
+        </div>
+        <h4 class="font-semibold text-gray-800 dark:text-white text-sm">Dr. Ana Dela Cruz</h4>
+        <p class="text-xs text-primary mt-1">Pediatrics</p>
+      </div>
+      <div class="fade-in text-center bg-white dark:bg-gray-800 rounded-2xl p-5 shadow hover:shadow-lg transition-shadow">
+        <div class="w-20 h-20 mx-auto rounded-full bg-accent/10 mb-3 overflow-hidden">
+          <img src="images/other/doc4.jpg" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i class=\'fa-solid fa-user-doctor text-accent/40 text-3xl\'></i></div>'"/>
+        </div>
+        <h4 class="font-semibold text-gray-800 dark:text-white text-sm">Dr. Ramon Cruz</h4>
+        <p class="text-xs text-primary mt-1">General Surgery</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CTA BANNER
+════════════════════════════════════════ -->
+<section class="py-16 bg-gradient-to-r from-primary-dark to-accent fade-in">
+  <div class="max-w-4xl mx-auto px-6 text-center text-white">
+    <h2 class="font-display text-3xl md:text-4xl font-bold mb-4">Need Medical Assistance?</h2>
+    <p class="text-white/80 text-lg mb-8">Our emergency team is available 24 hours a day, 7 days a week to help you.</p>
+    <div class="flex flex-wrap gap-4 justify-center">
+      <a href="tel:+63212888888" class="bg-white text-primary font-bold px-8 py-3 rounded-xl hover:bg-primary-light transition-colors shadow-lg text-lg">
+        <i class="fa-solid fa-phone mr-2"></i> (02) 8288-8888
+      </a>
+      <a href="#contact" class="border-2 border-white text-white font-semibold px-8 py-3 rounded-xl hover:bg-white/10 transition-colors">
+        Book Online Appointment
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CONTACT
+════════════════════════════════════════ -->
+<section id="contact" class="py-20 bg-white dark:bg-gray-800 transition-colors">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14 fade-in">
+      <p class="text-primary font-semibold uppercase tracking-widest text-xs mb-2">Reach Us</p>
+      <h2 class="font-display text-4xl font-bold text-gray-800 dark:text-white">Contact & Location</h2>
+      <div class="section-line bg-accent mx-auto mt-4"></div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-12">
+      <!-- Info -->
+      <div class="fade-left space-y-6">
+        <div class="flex gap-4">
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-location-dot text-primary text-xl"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-800 dark:text-white">Address</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Lacson Avenue, Caloocan City, Metro Manila, Philippines</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-phone text-accent text-xl"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-800 dark:text-white">Phone</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">(02) 8288-8888 / (02) 8288-9999</p>
+            <p class="text-xs text-red-500 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Emergency: 911</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-envelope text-primary text-xl"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-800 dark:text-white">Email</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">info@djrmh.doh.gov.ph</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-clock text-accent text-xl"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-800 dark:text-white">Office Hours</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Monday – Friday: 8:00 AM – 5:00 PM</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Emergency Department: 24/7</p>
+          </div>
+        </div>
+        <!-- Map placeholder -->
+        <div class="rounded-2xl overflow-hidden h-44 bg-slate-100 dark:bg-gray-700 flex items-center justify-center">
+          <iframe
+            src="https://www.google.com/maps?q=Lacson+Ave,+Caloocan+City,+Metro+Manila&output=embed"
+            class="w-full h-full border-0" loading="lazy" allowfullscreen
+            title="Hospital Location Map">
+          </iframe>
+        </div>
+      </div>
+      <!-- Appointment Form -->
+      <div class="fade-right bg-slate-50 dark:bg-gray-700 rounded-2xl p-6 shadow-inner">
+        <h3 class="font-semibold text-gray-800 dark:text-white text-lg mb-5">Request an Appointment</h3>
+        <div class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-gray-500 dark:text-gray-400 font-medium block mb-1">First Name</label>
+              <input type="text" placeholder="Juan" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 dark:text-gray-400 font-medium block mb-1">Last Name</label>
+              <input type="text" placeholder="Dela Cruz" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 dark:text-gray-400 font-medium block mb-1">Email Address</label>
+            <input type="email" placeholder="you@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 dark:text-gray-400 font-medium block mb-1">Department</label>
+            <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+              <option>Select Department</option>
+              <option>Internal Medicine</option>
+              <option>Surgery</option>
+              <option>Pediatrics</option>
+              <option>OB-Gynecology</option>
+              <option>Cardiology</option>
+              <option>Radiology</option>
+              <option>Rehabilitation Medicine</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 dark:text-gray-400 font-medium block mb-1">Preferred Date</label>
+            <input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 dark:text-gray-400 font-medium block mb-1">Message / Concern</label>
+            <textarea rows="3" placeholder="Briefly describe your concern…" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
+          </div>
+          <button class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3 rounded-xl transition-colors shadow-md">
+            <i class="fa-solid fa-paper-plane mr-2"></i> Submit Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="bg-gray-900 dark:bg-black text-gray-400 py-14">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-10">
+    <div class="col-span-2 md:col-span-1">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold font-display">JR</div>
+        <span class="text-white font-semibold text-sm">DJRMH</span>
+      </div>
+      <p class="text-xs leading-relaxed text-gray-500">Dr. Jose Rodriguez Memorial Hospital – Serving the Filipino people since 1949 with compassion and excellence.</p>
+      <div class="flex gap-3 mt-5">
+        <a href="#" class="w-9 h-9 rounded-lg bg-gray-700 hover:bg-primary transition-colors flex items-center justify-center text-gray-300 hover:text-white"><i class="fa-brands fa-facebook-f text-sm"></i></a>
+        <a href="#" class="w-9 h-9 rounded-lg bg-gray-700 hover:bg-primary transition-colors flex items-center justify-center text-gray-300 hover:text-white"><i class="fa-brands fa-twitter text-sm"></i></a>
+        <a href="#" class="w-9 h-9 rounded-lg bg-gray-700 hover:bg-primary transition-colors flex items-center justify-center text-gray-300 hover:text-white"><i class="fa-brands fa-youtube text-sm"></i></a>
+      </div>
+    </div>
+    <div>
+      <h4 class="text-white font-semibold text-sm mb-4">Quick Links</h4>
+      <ul class="space-y-2 text-sm">
+        <li><a href="#about"    class="hover:text-primary transition-colors">About DJRMH</a></li>
+        <li><a href="#services" class="hover:text-primary transition-colors">Services</a></li>
+        <li><a href="#doctors"  class="hover:text-primary transition-colors">Our Doctors</a></li>
+        <li><a href="#news"     class="hover:text-primary transition-colors">News & Updates</a></li>
+        <li><a href="#contact"  class="hover:text-primary transition-colors">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-white font-semibold text-sm mb-4">Patient Services</h4>
+      <ul class="space-y-2 text-sm">
+        <li><a href="#" class="hover:text-primary transition-colors">OPD Schedule</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">PhilHealth Assistance</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">Medical Records</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">Patient Rights</a></li>
+        <li><a href="#" class="hover:text-primary transition-colors">Feedback Form</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-white font-semibold text-sm mb-4">Emergency Contacts</h4>
+      <div class="space-y-2 text-sm">
+        <p><span class="text-white font-medium">Emergency:</span> 911</p>
+        <p><span class="text-white font-medium">Main:</span> (02) 8288-8888</p>
+        <p><span class="text-white font-medium">Email:</span> info@djrmh.doh.gov.ph</p>
+      </div>
+      <div class="mt-4 bg-gray-800 rounded-xl p-3 text-xs text-gray-500 border border-gray-700">
+        <i class="fa-solid fa-shield-halved text-primary mr-1"></i> PhilHealth Accredited<br/>
+        <i class="fa-solid fa-award text-accent mr-1 mt-1"></i> DOH Licensed Level III Hospital
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-6 mt-10 pt-6 border-t border-gray-700 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600">
+    <p>© 2026 Dr. Jose Rodriguez Memorial Hospital. All Rights Reserved.</p>
+    <p>Department of Health · Republic of the Philippines</p>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════
+     CHATBOT (BOTTOM RIGHT)
+════════════════════════════════════════ -->
+<div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+  <!-- Panel -->
+  <div id="chatbot-panel" class="w-80 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-gray-700 overflow-hidden">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-primary to-accent p-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-robot text-white text-sm"></i>
+        </div>
+        <div>
+          <p class="text-white font-semibold text-sm">DJRMH Assistant</p>
+          <div class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
+            <p class="text-white/70 text-xs">Online now</p>
+          </div>
+        </div>
+      </div>
+      <button id="close-chat" class="text-white/70 hover:text-white transition-colors">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <!-- Messages -->
+    <div id="chat-messages" class="h-60 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-gray-900">
+      <div class="flex gap-2">
+        <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 mt-1">
+          <i class="fa-solid fa-robot text-white text-xs"></i>
+        </div>
+        <div class="bg-white dark:bg-gray-700 rounded-2xl rounded-tl-none px-4 py-2 text-sm text-gray-700 dark:text-gray-200 shadow-sm max-w-[85%]">
+          Hello! I'm the DJRMH virtual assistant. How can I help you today? 😊
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 mt-1">
+          <i class="fa-solid fa-robot text-white text-xs"></i>
+        </div>
+        <div class="bg-white dark:bg-gray-700 rounded-2xl rounded-tl-none px-4 py-2 text-sm text-gray-700 dark:text-gray-200 shadow-sm max-w-[85%]">
+          You can ask me about schedules, services, or how to book an appointment.
+        </div>
+      </div>
+    </div>
+    <!-- Quick Replies -->
+    <div class="px-4 py-2 flex gap-2 overflow-x-auto bg-white dark:bg-gray-800 border-t border-slate-100 dark:border-gray-700">
+      <button class="quick-reply shrink-0 text-xs bg-primary/10 dark:bg-primary/20 text-primary px-3 py-1 rounded-full hover:bg-primary hover:text-white transition-colors whitespace-nowrap">📅 OPD Hours</button>
+      <button class="quick-reply shrink-0 text-xs bg-primary/10 dark:bg-primary/20 text-primary px-3 py-1 rounded-full hover:bg-primary hover:text-white transition-colors whitespace-nowrap">🏥 Services</button>
+      <button class="quick-reply shrink-0 text-xs bg-primary/10 dark:bg-primary/20 text-primary px-3 py-1 rounded-full hover:bg-primary hover:text-white transition-colors whitespace-nowrap">🚑 Emergency</button>
+    </div>
+    <!-- Input -->
+    <div class="p-3 bg-white dark:bg-gray-800 border-t border-slate-100 dark:border-gray-700 flex gap-2">
+      <input id="chat-input" type="text" placeholder="Type your message…"
+             class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary"/>
+      <button id="chat-send" class="bg-primary text-white w-9 h-9 rounded-xl flex items-center justify-center hover:bg-primary-dark transition-colors">
+        <i class="fa-solid fa-paper-plane text-sm"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toggle Button -->
+  <button id="chatbot-toggle"
+          class="pulse-ring w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-xl flex items-center justify-center hover:scale-110 transition-transform">
+    <i id="chat-icon" class="fa-solid fa-comments text-xl"></i>
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════
+     BACK TO TOP
+════════════════════════════════════════ -->
+<button id="back-top"
+        class="fixed bottom-24 right-6 z-40 w-11 h-11 rounded-full bg-accent text-white shadow-lg flex items-center justify-center hover:bg-accent-dark transition-colors">
+  <i class="fa-solid fa-chevron-up"></i>
+</button>
+
+<!-- ════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════ -->
+<script>
+  // ── Dark Mode ──────────────────────────────────────────
+  const html = document.documentElement;
+  const toggle = document.getElementById('theme-toggle');
+  const icon   = document.getElementById('theme-icon');
+  const saved  = localStorage.getItem('theme') || 'light';
+  if (saved === 'dark') { html.classList.add('dark'); icon.className = 'fa-solid fa-sun text-lg'; }
+  toggle.addEventListener('click', () => {
+    html.classList.toggle('dark');
+    const isDark = html.classList.contains('dark');
+    icon.className = isDark ? 'fa-solid fa-sun text-lg' : 'fa-solid fa-moon text-lg';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+
+  // ── Mobile Menu ────────────────────────────────────────
+  document.getElementById('menu-toggle').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+  document.querySelectorAll('#mobile-menu a').forEach(a =>
+    a.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'))
+  );
+
+  // ── Scroll Fade Animations ─────────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in,.fade-left,.fade-right').forEach(el => observer.observe(el));
+
+  // ── News Slider ────────────────────────────────────────
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots   = document.querySelectorAll('.dot');
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.replace('bg-primary','bg-gray-300');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dots[current].classList.replace('bg-gray-300','bg-primary');
+  }
+  document.getElementById('next-slide').addEventListener('click', () => goTo(current + 1));
+  document.getElementById('prev-slide').addEventListener('click', () => goTo(current - 1));
+  dots.forEach(d => d.addEventListener('click', () => goTo(+d.dataset.slide)));
+  setInterval(() => goTo(current + 1), 6000);
+
+  // ── Chatbot ────────────────────────────────────────────
+  const panel     = document.getElementById('chatbot-panel');
+  const chatIcon  = document.getElementById('chat-icon');
+  const msgs      = document.getElementById('chat-messages');
+  const input     = document.getElementById('chat-input');
+  let chatOpen = false;
+
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    panel.classList.toggle('open', chatOpen);
+    chatIcon.className = chatOpen ? 'fa-solid fa-xmark text-xl' : 'fa-solid fa-comments text-xl';
+  }
+  document.getElementById('chatbot-toggle').addEventListener('click', toggleChat);
+  document.getElementById('close-chat').addEventListener('click', toggleChat);
+
+  const responses = {
+    'opd hours': 'OPD is open Monday to Friday, 8:00 AM – 5:00 PM. Some specialty clinics operate on Saturdays. 🗓️',
+    'services': 'We offer Emergency Medicine, Surgery, Pediatrics, OB-Gyne, Radiology, and Rehabilitation services among others. See our Services section for the full list! 🏥',
+    'emergency': 'For emergencies, please call 911 or our direct line at (02) 8288-8888. Our ER is open 24/7. 🚑',
+    'appointment': 'You can book an appointment through our Contact section above, or call us at (02) 8288-8888. 📅',
+    'philhealth': 'Yes! DJRMH is PhilHealth accredited. Please bring your PhilHealth ID and Member Data Record (MDR). 💳',
+  };
+  function addBotMsg(text) {
+    const div = document.createElement('div');
+    div.className = 'flex gap-2';
+    div.innerHTML = `
+      <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 mt-1">
+        <i class="fa-solid fa-robot text-white text-xs"></i>
+      </div>
+      <div class="bg-white dark:bg-gray-700 rounded-2xl rounded-tl-none px-4 py-2 text-sm text-gray-700 dark:text-gray-200 shadow-sm max-w-[85%]">${text}</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function addUserMsg(text) {
+    const div = document.createElement('div');
+    div.className = 'flex justify-end';
+    div.innerHTML = `<div class="bg-primary text-white rounded-2xl rounded-tr-none px-4 py-2 text-sm max-w-[85%]">${text}</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function handleSend() {
+    const txt = input.value.trim();
+    if (!txt) return;
+    addUserMsg(txt);
+    input.value = '';
+    const key = Object.keys(responses).find(k => txt.toLowerCase().includes(k));
+    setTimeout(() => addBotMsg(key ? responses[key] : "Thank you for your message! For detailed inquiries, please call (02) 8288-8888 or email us at info@djrmh.doh.gov.ph. 😊"), 700);
+  }
+  document.getElementById('chat-send').addEventListener('click', handleSend);
+  input.addEventListener('keypress', e => { if (e.key === 'Enter') handleSend(); });
+  document.querySelectorAll('.quick-reply').forEach(btn =>
+    btn.addEventListener('click', () => {
+      if (!chatOpen) toggleChat();
+      const map = { '📅 OPD Hours':'opd hours', '🏥 Services':'services', '🚑 Emergency':'emergency' };
+      const key = map[btn.textContent.trim()];
+      addUserMsg(btn.textContent.trim());
+      setTimeout(() => addBotMsg(responses[key]), 700);
+    })
+  );
+
+  // ── Back to Top ────────────────────────────────────────
+  const backTop = document.getElementById('back-top');
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('show', window.scrollY > 400);
+  });
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ── Smooth close mobile menu on link click ─────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a =>
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    })
+  );
+</script>
+</body>
+</html>
